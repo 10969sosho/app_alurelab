@@ -92,19 +92,9 @@ Misi utama ALURELAB adalah menjadi alternatif Shopify & TikTok Shop lokal yang *
   - Hijab Mevvah: [https://app.alurelab.com/hijab-mevvah](https://app.alurelab.com/hijab-mevvah)
   - Vibe Sneakers: [https://app.alurelab.com/vibe-sneakers](https://app.alurelab.com/vibe-sneakers)
 
-### Akun Uji Coba Seller (Dashboard):
-| Toko | Email Akun | Password | Storefront Slug |
-| :--- | :--- | :--- | :--- |
-| **Kalmora Official** | `hello@kalmora.id` | `password123` | `kalmora` |
-| **Hijab Mevvah** | `amanda@hijabmevvah.com` | `password123` | `hijab-mevvah` |
-| **Vibe Sneakers** | `budi@vibesneakers.id` | `password123` | `vibe-sneakers` |
+### Akun pengujian
 
-### Akun Uji Coba Buyer (Storefront):
-- Tanpa password, login via nomor HP di drawer akun storefront:
-  - **No. WhatsApp**: `081298765432`
-  - **Nama Penerima**: `Siti Nurhaliza`
-
----
+Gunakan akun lokal dengan data fiktif untuk setiap peran. Simpan kredensial di luar repositori.
 
 ## 5. Struktur Direktori Proyek
 
