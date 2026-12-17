@@ -269,10 +269,7 @@ Database production berjalan pada PostgreSQL 13.23 lokal host:
 
 ---
 
-## 9. Daftar Toko & Kredensial Pengujian Live di Production
+## 9. Akun pengujian
 
-| Toko / Merchant | Slug Toko | URL Storefront Publik | Akun Login Dashboard | Password |
-| :--- | :--- | :--- | :--- | :--- |
-| **Kalmora Official** | `kalmora` | [https://app.alurelab.com/kalmora](https://app.alurelab.com/kalmora) | `hello@kalmora.id` | `password123` |
-| **Hijab Mevvah Official** | `hijab-mevvah` | [https://app.alurelab.com/hijab-mevvah](https://app.alurelab.com/hijab-mevvah) | `amanda@hijabmevvah.com` | `password123` |
-| **Vibe Sneakers Surabaya** | `vibe-sneakers` | [https://app.alurelab.com/vibe-sneakers](https://app.alurelab.com/vibe-sneakers) | `budi@vibesneakers.id` | `password123` |
+Gunakan akun lokal dengan data fiktif untuk setiap peran. Simpan kredensial di luar repositori.
+
