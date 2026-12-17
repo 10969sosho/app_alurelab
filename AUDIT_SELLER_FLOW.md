@@ -181,25 +181,9 @@ Nav: **satu komponen** `src/components/dashboard/Sidebar.tsx` (desktop only, `hi
 
 ---
 
-## 3. SEEDER & KREDENSIAL TEST SELLER
+## 3. Akun pengujian penjual
 
-`backend/database/seeders/DatabaseSeeder.php:21` **hanya memanggil `RoleSeeder`** — Flagship/Showcase/LoadTest harus dipanggil manual (`php artisan db:seed --class=FlagshipStoreSeeder`). Password universal semua seeder: **`password123`**. DB aktif: **pgsql `alurelab_dev`** (`backend/.env:18-23`); FE live mengarah ke `https://poco.digitalblitar.com/api/v1` (`frontend/.env.local:6-7`).
-
-| Seeder (manual) | Email | Password | Verified? | Slug toko | Data |
-|---|---|---|---|---|---|
-| `FlagshipStoreSeeder` ✅ **paling lengkap** | `founder@kalmora.com` | `password123` | ✅ | `kalmora` | 12 produk HD, **50 orders** + payment + shipment, 20 buyer |
-| `ShowcaseSeeder` | `kalmora@example.com` | `password123` | ✅ | `kalmora` ⚠️ **bentrok slug** | 3 produk, 5 order |
-| `ShowcaseSeeder` | `techhub@example.com` | `password123` | ✅ | `techhub` | 3 produk, 5 order |
-| `LoadTestSeeder` (200 seller) | `seller{1..200}@alurelab-loadtest.com` | `password123` | ✅ | `store-test-{1..200}` | 3 produk + order uji |
-| `DatabaseSeeder` (default) | `amanda@hijabmevvah.com` | `password123` | ❌ **tidak ada `email_verified_at` → LOGIN DITOLAK** | `hijab-mevvah` | 1 produk, custom domain, wallet |
-| `DatabaseSeeder` (default) | `budi@vibesneakers.id` | `password123` | ❌ **ditolak** | `vibe-sneakers` | 1 produk, custom domain, wallet |
-
-**Cara login testing yang aman:** `php artisan db:seed --class=FlagshipStoreSeeder` → login `founder@kalmora.com` / `password123`.
-Untuk `DatabaseSeeder`, verifikasi manual dulu: `php artisan tinker --execute 'App\Models\User::whereNull("email_verified_at")->update(["email_verified_at" => now()]);'`
-
-⚠️ `database/factories/UserFactory.php:31` menulis kolom `password`, padahal kolomnya **`password_hash`** → user dari factory tidak bisa login.
-
----
+Gunakan akun lokal dengan data fiktif untuk setiap peran. Simpan kredensial di luar repositori.
 
 ## 4. BUG KRITIS DI LUAR SCOPE FITUR (wajib diperbaiki saat bangun alur)
 
