@@ -21,3 +21,23 @@ The [inventory service](backend/app/Services/InventoryService.php) checks the st
 - [Buyer flow](backend/tests/Feature/BuyerFlowTest.php) and [merchant onboarding](backend/tests/Feature/SellerFlowSetupTest.php)
 
 Use a local store with synthetic orders and sandbox credentials for development.
+
+## Local setup
+
+Start from a fresh clone with PHP 8.5 and Composer. Use an isolated development database.
+
+```sh
+cd backend
+cp .env.example .env
+composer install
+php artisan key:generate
+```
+
+Set the database values to an empty PostgreSQL database and configure a local Redis instance. Keep payment and shipping integrations in sandbox mode.
+
+```sh
+php artisan migrate
+php artisan serve --host=127.0.0.1
+```
+
+For the storefront, open a second terminal in `frontend/`. Copy `.env.example` to `.env.local`, point the API settings at the local server, then run `npm ci && npm run dev`.
