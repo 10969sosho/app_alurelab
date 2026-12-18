@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useState, useEffect, useMemo, Suspense } from 'react';
+import { use, useState, useCallback, useEffect, useMemo, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
@@ -40,7 +40,7 @@ function OrdersPageContent({ storeSlug }: { storeSlug: string }) {
   const storeDisplayName = storeSlug.replace(/-/g, ' ');
 
   // Fetch orders
-  const loadOrders = async () => {
+  const loadOrders = useCallback(async () => {
     if (!buyer?.phoneNumber) return;
     setLoading(true);
     try {
@@ -53,11 +53,11 @@ function OrdersPageContent({ storeSlug }: { storeSlug: string }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [buyer?.phoneNumber, storeSlug]);
 
   useEffect(() => {
     loadOrders();
-  }, [buyer, storeSlug]);
+  }, [loadOrders]);
 
   // Tab definitions
   const tabs = [

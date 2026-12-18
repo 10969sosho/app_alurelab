@@ -4,12 +4,15 @@ namespace Tests\Unit;
 
 use App\Services\BiteshipService;
 use App\Services\DokuService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class ProviderWebhookVerificationTest extends TestCase
 {
+    use RefreshDatabase;
+
     private const TARGET = '/api/v1/webhooks/doku/notification';
 
     public function test_doku_rejects_missing_or_wrong_signature(): void

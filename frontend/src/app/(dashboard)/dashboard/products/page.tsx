@@ -104,7 +104,7 @@ export default function ProductsPage() {
     },
   });
 
-  const rawProducts = data?.data || [];
+  const rawProducts = useMemo(() => data?.data ?? [], [data?.data]);
   const total = data?.total || 0;
   const lastPage = data?.last_page || 1;
 

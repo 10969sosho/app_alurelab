@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useState, useEffect } from 'react';
+import { use, useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ShieldCheck, Truck, CreditCard, Banknote, CheckCircle2, AlertCircle, Sparkles } from 'lucide-react';
 import { useCartStore } from '@/store/cart-store';
@@ -88,7 +88,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ store_slug:
     (item) => typeof item.stock === 'number' && (item.stock <= 0 || item.quantity > item.stock)
   );
 
-  const loadShippingRates = async (destinationAreaId: string, wilayah: WilayahAddressValue) => {
+  const loadShippingRates = useCallback(async (destinationAreaId: string, wilayah: WilayahAddressValue) => {
     const nextAreaId = destinationAreaId || buildAreaId(wilayah);
     setForm((prev) => ({ ...prev, wilayah, areaId: nextAreaId, courier: '', courierService: '', shippingCost: 0 }));
     setShippingOptions([]);
@@ -128,7 +128,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ store_slug:
     } finally {
       setLoadingRates(false);
     }
-  };
+  }, [items, storeSlug]);
 
   useEffect(() => {
     if (!isHydrated || items.length === 0) return;
@@ -158,7 +158,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ store_slug:
       areaName: buyer?.defaultAddress?.areaName,
       postalCode: buyer?.defaultAddress?.postalCode,
     });
-  }, [buyer, isHydrated, items.length, shippingOptions.length, loadingRates, ratesAttemptedFor]);
+  }, [buyer, isHydrated, items.length, shippingOptions.length, loadingRates, ratesAttemptedFor, loadShippingRates]);
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();

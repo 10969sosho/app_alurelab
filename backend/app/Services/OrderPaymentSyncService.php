@@ -52,6 +52,11 @@ class OrderPaymentSyncService
         $idempotencyKey = "doku_sync_{$order->order_number}";
 
         DB::transaction(function () use ($order, $payment, $payload, $idempotencyKey) {
+            $order = Order::query()->lockForUpdate()->findOrFail($order->id);
+            if ($order->status !== OrderStatus::PENDING_PAYMENT) {
+                return;
+            }
+
             // Cek idempotency agar saldo escrow tidak bertambah ganda
             if (WalletTransaction::where('idempotency_key', $idempotencyKey)->exists()) {
                 return;

@@ -7,6 +7,7 @@ use App\Models\Store;
 use App\Models\StoreUser;
 use App\Models\User;
 use App\Services\DokuService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
@@ -15,6 +16,8 @@ use Tests\TestCase;
 
 class DokuServiceTest extends TestCase
 {
+    use RefreshDatabase;
+
     private const TARGET = '/checkout/v1/payment';
 
     private const SUB_ACCOUNT_TARGET = '/sac-merchant/v1/accounts';

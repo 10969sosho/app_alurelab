@@ -11,10 +11,10 @@ import { STORE_SLUG_KEY } from '@/lib/api';
 function StoreSlugSync() {
   const { data: session } = useSession();
 
+  const slug = (session as any)?.store?.slug;
   useEffect(() => {
-    const slug = (session as any)?.store?.slug;
     if (slug) localStorage.setItem(STORE_SLUG_KEY, slug);
-  }, [(session as any)?.store?.slug]);
+  }, [slug]);
 
   return null;
 }

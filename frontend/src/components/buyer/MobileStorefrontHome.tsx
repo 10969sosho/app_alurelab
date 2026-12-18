@@ -58,7 +58,7 @@ export default function MobileStorefrontHome({
     : `/${storeSlug}${ctaRawLink.startsWith('/') ? (ctaRawLink === '/' ? '' : ctaRawLink) : `/${ctaRawLink}`}`;
 
   // 3. Products
-  const allProducts: Product[] = store.products || [];
+  const allProducts = useMemo<Product[]>(() => store.products ?? [], [store.products]);
 
   // Filtered Products for Catalog
   const filteredProducts = activeCategory === 'Semua'

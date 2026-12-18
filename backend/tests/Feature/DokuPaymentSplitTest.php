@@ -18,6 +18,7 @@ use App\Services\DokuService;
 use App\Services\OrderPaymentSyncService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class DokuPaymentSplitTest extends TestCase
@@ -76,6 +77,31 @@ class DokuPaymentSplitTest extends TestCase
     {
         [$order, $payment] = $this->createPendingOrder(100000, 10000);
 
+        $this->paidNotification($order)->assertOk()->assertJson(['status' => 'success']);
+
+        $this->assertSame(OrderStatus::PAID_ESCROW, $order->fresh()->status);
+        $this->assertSame(PaymentStatus::PAID, $payment->fresh()->status);
+
+        $this->assertPaymentSplit($order, 10000, 'doku_wh_'.$order->order_number);
+    }
+
+    public function test_late_payment_cannot_reopen_a_cancelled_order(): void
+    {
+        [$order, $payment] = $this->createPendingOrder(100000, 10000);
+        $staleOrder = clone $order;
+        $order->update(['status' => OrderStatus::CANCELLED]);
+        $payment->update(['status' => PaymentStatus::EXPIRED]);
+
+        $this->paidNotification($order)->assertStatus(409)->assertJson(['status' => 'requires_reconciliation']);
+        app(OrderPaymentSyncService::class)->markAsPaid($staleOrder, $payment);
+
+        $this->assertSame(OrderStatus::CANCELLED, $order->fresh()->status);
+        $this->assertSame(PaymentStatus::EXPIRED, $payment->fresh()->status);
+        $this->assertDatabaseMissing('wallet_transactions', ['order_id' => $order->id]);
+    }
+
+    private function paidNotification(Order $order): TestResponse
+    {
         config([
             'doku.client_id' => 'BRN-0287-test',
             'doku.secret_key' => 'doku-secret-test',
@@ -93,19 +119,14 @@ class DokuPaymentSplitTest extends TestCase
         $timestamp = now()->setTimezone('UTC')->format('Y-m-d\TH:i:s.v\Z');
         $signature = app(DokuService::class)->generateSignature($requestId, $timestamp, self::WEBHOOK_TARGET, $body);
 
-        $this->call('POST', self::WEBHOOK_TARGET, [], [], [], [
+        return $this->call('POST', self::WEBHOOK_TARGET, [], [], [], [
             'CONTENT_TYPE' => 'application/json',
             'HTTP_CLIENT_ID' => 'BRN-0287-test',
             'HTTP_REQUEST_ID' => $requestId,
             'HTTP_REQUEST_TIMESTAMP' => $timestamp,
             'HTTP_REQUEST_TARGET' => self::WEBHOOK_TARGET,
             'HTTP_SIGNATURE' => $signature,
-        ], $body)->assertOk()->assertJson(['status' => 'success']);
-
-        $this->assertSame(OrderStatus::PAID_ESCROW, $order->fresh()->status);
-        $this->assertSame(PaymentStatus::PAID, $payment->fresh()->status);
-
-        $this->assertPaymentSplit($order, 10000, 'doku_wh_'.$order->order_number);
+        ], $body);
     }
 
     public function test_mark_as_paid_splits_balance_and_is_idempotent(): void
