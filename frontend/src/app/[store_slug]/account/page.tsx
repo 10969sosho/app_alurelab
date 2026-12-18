@@ -78,7 +78,7 @@ export default function AccountPage({
       fetchApi('/buyer/kyc/status', { headers: { 'x-store-slug': storeSlug } }),
     ]).then(([profile, kyc]) => {
       if (!isMounted) return;
-      if (profile.customer) {
+      if (profile.customer && buyer.phoneVerified !== Boolean(profile.customer.phone_verified)) {
         setBuyer({ ...buyer, phoneVerified: Boolean(profile.customer.phone_verified) });
       }
       setKycStatus(kyc.status || 'unverified');
@@ -90,7 +90,7 @@ export default function AccountPage({
     return () => {
       isMounted = false;
     };
-  }, [buyer?.id, storeSlug]);
+  }, [buyer, setBuyer, storeSlug]);
 
   useEffect(() => {
     if (buyer) {

@@ -74,7 +74,7 @@ export default function StorefrontCustomPage({
     }
 
     return undefined;
-  }, [cmsSettings.pages, pageSlug, storeName, cmsSettings.hero?.bannerImage]);
+  }, [cmsSettings.pages, pageSlug]);
 
   // Menu Drawer Items
   const navMenuItems =

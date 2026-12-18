@@ -85,6 +85,11 @@ class DomainTest extends TestCase
 
     public function test_check_splits_typed_domain_and_returns_tld_suggestions(): void
     {
+        config([
+            'services.openprovider.username' => 'test-user',
+            'services.openprovider.password' => 'test-password',
+            'services.openprovider.base_url' => 'https://provider.test',
+        ]);
         Http::fake([
             '*/auth/login' => Http::response(['token' => 'test-token']),
             '*/domains/check' => Http::response([

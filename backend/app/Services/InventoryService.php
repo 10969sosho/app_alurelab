@@ -17,6 +17,10 @@ class InventoryService
      */
     public function reserveStock(string $storeId, string $variantId, int $quantity): bool
     {
+        if ($quantity <= 0) {
+            return false;
+        }
+
         $updated = ProductVariant::where('id', $variantId)
             ->where('tenant_id', $storeId)
             ->where('stock', '>=', $quantity)
@@ -40,6 +44,10 @@ class InventoryService
      */
     public function releaseStock(string $storeId, string $variantId, int $quantity): void
     {
+        if ($quantity <= 0) {
+            throw new \InvalidArgumentException('Release quantity must be positive.');
+        }
+
         ProductVariant::where('id', $variantId)
             ->where('tenant_id', $storeId)
             ->increment('stock', $quantity);

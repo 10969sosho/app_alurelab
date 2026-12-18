@@ -105,11 +105,17 @@ class DokuWebhookController extends Controller
         }
 
         if (in_array($status, ['PAID', 'SUCCESS'], true)) {
-            if ($order->status === OrderStatus::PAID_ESCROW || $order->status === OrderStatus::PROCESSING) {
-                return response()->json(['status' => 'already_processed']);
-            }
+            return DB::transaction(function () use ($order, $payment, $payload, $status, $idempotencyKey) {
+                $order = Order::query()->lockForUpdate()->findOrFail($order->id);
+                if ($order->status === OrderStatus::CANCELLED) {
+                    Log::warning('Late DOKU payment requires reconciliation', ['order_id' => $order->id]);
 
-            DB::transaction(function () use ($order, $payment, $payload, $status, $idempotencyKey) {
+                    return response()->json(['status' => 'requires_reconciliation'], 409);
+                }
+                if ($order->status !== OrderStatus::PENDING_PAYMENT) {
+                    return response()->json(['status' => 'already_processed']);
+                }
+
                 // 1. Update status order
                 $order->update([
                     'status' => OrderStatus::PAID_ESCROW,
@@ -138,14 +144,20 @@ class DokuWebhookController extends Controller
                     'platform_fee' => (float) $order->platform_fee_amount,
                     'tenant_id' => $order->tenant_id,
                 ]);
-            });
+
+                return response()->json(['status' => 'success']);
+            }, 3);
         } elseif (in_array($status, ['EXPIRED', 'FAILED', 'CANCELLED'], true)) {
             // Batalkan order & lepas reservasi stok bila pembayaran kadaluarsa/gagal
-            if ($order->status === OrderStatus::PENDING_PAYMENT) {
+            DB::transaction(function () use ($order) {
+                $order = Order::query()->lockForUpdate()->findOrFail($order->id);
+                if ($order->status !== OrderStatus::PENDING_PAYMENT) {
+                    return;
+                }
                 $order->update(['status' => OrderStatus::CANCELLED]);
                 Payment::where('order_id', $order->id)->update(['status' => PaymentStatus::EXPIRED]);
                 $this->inventoryService->releaseReservations($order->id);
-            }
+            }, 3);
         }
 
         return response()->json(['status' => 'success']);

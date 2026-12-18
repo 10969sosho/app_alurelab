@@ -251,7 +251,7 @@ export default function LoginPage() {
           </a>
         </div>
         <p className="text-[11px] text-neutral-500 leading-relaxed max-w-lg mx-auto">
-          By continuing, you agree to the <a href="/legal/terms" className="underline hover:text-neutral-300">Terms</a> and <a href="/legal/privacy" className="underline hover:text-neutral-300">Privacy Policy</a>, and to receive operational notifications from AlureLab.
+          By continuing, you agree to the <Link href="/legal/terms" className="underline hover:text-neutral-300">Terms</Link> and <Link href="/legal/privacy" className="underline hover:text-neutral-300">Privacy Policy</Link>, and to receive operational notifications from AlureLab.
         </p>
       </footer>
     </div>

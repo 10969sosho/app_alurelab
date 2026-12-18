@@ -53,10 +53,6 @@ export default function FinancePage() {
   const payouts = data?.payouts || [];
   const transactions = data?.transactions || [];
 
-  if (isError) {
-    return <div className="p-6 text-sm text-slate-600">Data finance belum tersedia.</div>;
-  }
-
   // Withdraw mutation
   const withdrawMutation = useMutation({
     mutationFn: async (payload: any) => {
@@ -73,6 +69,10 @@ export default function FinancePage() {
       toast.error(err.response?.data?.message || 'Gagal mengajukan penarikan dana');
     },
   });
+
+  if (isError) {
+    return <div className="p-6 text-sm text-slate-600">Data finance belum tersedia.</div>;
+  }
 
   const handleWithdrawSubmit = (e: React.FormEvent) => {
     e.preventDefault();
